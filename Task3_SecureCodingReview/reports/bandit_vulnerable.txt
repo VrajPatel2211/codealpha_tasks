@@ -1,0 +1,139 @@
+Run started:2026-11-29 15:02:58.459030+00:00
+
+Test results:
+>> Issue: [B403:blacklist] Consider possible security implications associated with pickle module.
+   Severity: Low   Confidence: High
+   CWE: CWE-502 (https://cwe.mitre.org/data/definitions/502.html)
+   More Info: https://bandit.readthedocs.io/en/1.9.4/blacklists/blacklist_imports.html#b403-import-pickle
+   Location: ./target_app/app_vulnerable.py:5:0
+4	import os
+5	import pickle
+6	import sqlite3
+
+--------------------------------------------------
+>> Issue: [B404:blacklist] Consider possible security implications associated with the subprocess module.
+   Severity: Low   Confidence: High
+   CWE: CWE-78 (https://cwe.mitre.org/data/definitions/78.html)
+   More Info: https://bandit.readthedocs.io/en/1.9.4/blacklists/blacklist_imports.html#b404-import-subprocess
+   Location: ./target_app/app_vulnerable.py:7:0
+6	import sqlite3
+7	import subprocess
+8	import base64
+
+--------------------------------------------------
+>> Issue: [B105:hardcoded_password_string] Possible hardcoded password: 'supersecret123'
+   Severity: Low   Confidence: Medium
+   CWE: CWE-259 (https://cwe.mitre.org/data/definitions/259.html)
+   More Info: https://bandit.readthedocs.io/en/1.9.4/plugins/b105_hardcoded_password_string.html
+   Location: ./target_app/app_vulnerable.py:13:17
+12	app = Flask(__name__)
+13	app.secret_key = "supersecret123"                      # hard-coded secret
+14	DB = "notes.db"
+
+--------------------------------------------------
+>> Issue: [B324:hashlib] Use of weak MD5 hash for security. Consider usedforsecurity=False
+   Severity: High   Confidence: High
+   CWE: CWE-327 (https://cwe.mitre.org/data/definitions/327.html)
+   More Info: https://bandit.readthedocs.io/en/1.9.4/plugins/b324_hashlib.html
+   Location: ./target_app/app_vulnerable.py:31:14
+30	def register():
+31	    pw_hash = hashlib.md5(request.form["password"].encode()).hexdigest()   # weak hash, no salt
+32	    c = db()
+
+--------------------------------------------------
+>> Issue: [B608:hardcoded_sql_expressions] Possible SQL injection vector through string-based query construction.
+   Severity: Medium   Confidence: Medium
+   CWE: CWE-89 (https://cwe.mitre.org/data/definitions/89.html)
+   More Info: https://bandit.readthedocs.io/en/1.9.4/plugins/b608_hardcoded_sql_expressions.html
+   Location: ./target_app/app_vulnerable.py:33:14
+32	    c = db()
+33	    c.execute("INSERT INTO users(name, pw) VALUES ('%s', '%s')" % (request.form["name"], pw_hash))
+34	    c.commit()
+
+--------------------------------------------------
+>> Issue: [B324:hashlib] Use of weak MD5 hash for security. Consider usedforsecurity=False
+   Severity: High   Confidence: High
+   CWE: CWE-327 (https://cwe.mitre.org/data/definitions/327.html)
+   More Info: https://bandit.readthedocs.io/en/1.9.4/plugins/b324_hashlib.html
+   Location: ./target_app/app_vulnerable.py:41:14
+40	    name, pw = request.form["name"], request.form["password"]
+41	    pw_hash = hashlib.md5(pw.encode()).hexdigest()
+42	    row = db().execute(
+
+--------------------------------------------------
+>> Issue: [B608:hardcoded_sql_expressions] Possible SQL injection vector through string-based query construction.
+   Severity: Medium   Confidence: Medium
+   CWE: CWE-89 (https://cwe.mitre.org/data/definitions/89.html)
+   More Info: https://bandit.readthedocs.io/en/1.9.4/plugins/b608_hardcoded_sql_expressions.html
+   Location: ./target_app/app_vulnerable.py:43:10
+42	    row = db().execute(
+43	        f"SELECT id FROM users WHERE name = '{name}' AND pw = '{pw_hash}'"   # SQL injection
+44	    ).fetchone()
+
+--------------------------------------------------
+>> Issue: [B608:hardcoded_sql_expressions] Possible SQL injection vector through string-based query construction.
+   Severity: Medium   Confidence: Medium
+   CWE: CWE-89 (https://cwe.mitre.org/data/definitions/89.html)
+   More Info: https://bandit.readthedocs.io/en/1.9.4/plugins/b608_hardcoded_sql_expressions.html
+   Location: ./target_app/app_vulnerable.py:51:26
+50	    q = request.args.get("q", "")
+51	    rows = db().execute(f"SELECT body FROM notes WHERE body LIKE '%{q}%'").fetchall()  # SQL injection
+52	    # reflected XSS: user input is concatenated into a template string
+
+--------------------------------------------------
+>> Issue: [B602:subprocess_popen_with_shell_equals_true] subprocess call with shell=True identified, security issue.
+   Severity: High   Confidence: High
+   CWE: CWE-78 (https://cwe.mitre.org/data/definitions/78.html)
+   More Info: https://bandit.readthedocs.io/en/1.9.4/plugins/b602_subprocess_popen_with_shell_equals_true.html
+   Location: ./target_app/app_vulnerable.py:59:11
+58	    host = request.args.get("host", "127.0.0.1")
+59	    return subprocess.check_output("ping -c 1 " + host, shell=True)          # command injection
+60	
+
+--------------------------------------------------
+>> Issue: [B301:blacklist] Pickle and modules that wrap it can be unsafe when used to deserialize untrusted data, possible security issue.
+   Severity: Medium   Confidence: High
+   CWE: CWE-502 (https://cwe.mitre.org/data/definitions/502.html)
+   More Info: https://bandit.readthedocs.io/en/1.9.4/blacklists/blacklist_calls.html#b301-pickle
+   Location: ./target_app/app_vulnerable.py:72:15
+71	    data = base64.b64decode(request.form["state"])
+72	    return str(pickle.loads(data))                                            # insecure deserialization
+73	
+
+--------------------------------------------------
+>> Issue: [B201:flask_debug_true] A Flask app appears to be run with debug=True, which exposes the Werkzeug debugger and allows the execution of arbitrary code.
+   Severity: High   Confidence: Medium
+   CWE: CWE-94 (https://cwe.mitre.org/data/definitions/94.html)
+   More Info: https://bandit.readthedocs.io/en/1.9.4/plugins/b201_flask_debug_true.html
+   Location: ./target_app/app_vulnerable.py:77:4
+76	    init_db()
+77	    app.run(host="0.0.0.0", debug=True)                                       # debugger exposed on all interfaces
+
+--------------------------------------------------
+>> Issue: [B104:hardcoded_bind_all_interfaces] Possible binding to all interfaces.
+   Severity: Medium   Confidence: Medium
+   CWE: CWE-605 (https://cwe.mitre.org/data/definitions/605.html)
+   More Info: https://bandit.readthedocs.io/en/1.9.4/plugins/b104_hardcoded_bind_all_interfaces.html
+   Location: ./target_app/app_vulnerable.py:77:17
+76	    init_db()
+77	    app.run(host="0.0.0.0", debug=True)                                       # debugger exposed on all interfaces
+
+--------------------------------------------------
+
+Code scanned:
+	Total lines of code: 56
+	Total lines skipped (#nosec): 0
+	Total potential issues skipped due to specifically being disabled (e.g., #nosec BXXX): 0
+
+Run metrics:
+	Total issues (by severity):
+		Undefined: 0
+		Low: 3
+		Medium: 5
+		High: 4
+	Total issues (by confidence):
+		Undefined: 0
+		Low: 0
+		Medium: 6
+		High: 6
+Files skipped (0):

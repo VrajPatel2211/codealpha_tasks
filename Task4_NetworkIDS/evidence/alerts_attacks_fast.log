@@ -1,0 +1,15 @@
+11/14/2023-22:13:20.559001  [**] [1:1000001:1] CA-IDS RECON TCP SYN port scan [**] [Classification: Attempted Information Leak] [Priority: 2] {TCP} 203.0.113.50:44444 -> 192.168.1.10:35
+11/14/2023-22:13:26.960001  [**] [1:1000002:1] CA-IDS RECON ICMP ping sweep [**] [Classification: Attempted Information Leak] [Priority: 2] {ICMP} 203.0.113.51:8 -> 192.168.1.10:0
+11/14/2023-22:13:43.209997  [**] [1:1000003:1] CA-IDS BRUTEFORCE SSH repeated connection attempts [**] [Classification: Attempted Administrator Privilege Gain] [Priority: 1] {TCP} 198.51.100.23:58528 -> 192.168.1.11:22
+11/14/2023-22:14:03.799993  [**] [1:1000011:1] CA-IDS WEB SQL injection boolean tautology [**] [Classification: Web Application Attack] [Priority: 1] {TCP} 198.51.100.77:51848 -> 192.168.1.10:80
+11/14/2023-22:14:04.199993  [**] [1:1000013:1] CA-IDS WEB cross-site scripting attempt [**] [Classification: Web Application Attack] [Priority: 1] {TCP} 198.51.100.77:58822 -> 192.168.1.10:80
+11/14/2023-22:14:04.399993  [**] [1:1000014:1] CA-IDS WEB OS command injection [**] [Classification: Web Application Attack] [Priority: 1] {TCP} 198.51.100.77:51255 -> 192.168.1.10:80
+11/14/2023-22:14:10.019992  [**] [1:1000004:1] CA-IDS CLEARTEXT FTP password sent [**] [Classification: Potential Corporate Privacy Violation] [Priority: 1] {TCP} 192.168.1.50:51208 -> 192.168.1.12:21
+11/14/2023-22:14:15.599992  [**] [1:1000020:1] CA-IDS MALWARE EICAR test file downloaded [**] [Classification: A Network Trojan was detected] [Priority: 1] {TCP} 192.0.2.80:80 -> 192.168.1.60:58287
+11/14/2023-22:14:03.599993  [**] [1:1000010:1] CA-IDS WEB SQL injection UNION SELECT [**] [Classification: Web Application Attack] [Priority: 1] {TCP} 198.51.100.77:50293 -> 192.168.1.10:80
+11/14/2023-22:14:17.719991  [**] [1:1000022:1] CA-IDS DNS query to suspicious TLD (.xyz/.top/.zip) [**] [Classification: Potentially Bad Traffic] [Priority: 2] {UDP} 192.168.1.60:49476 -> 192.168.1.1:53
+11/14/2023-22:14:03.999993  [**] [1:1000012:1] CA-IDS WEB path traversal [**] [Classification: Web Application Attack] [Priority: 1] {TCP} 198.51.100.77:45890 -> 192.168.1.10:80
+11/14/2023-22:14:04.599993  [**] [1:1000015:1] CA-IDS WEB scanner/attack tool user-agent [**] [Classification: Attempted Information Leak] [Priority: 2] {TCP} 198.51.100.77:59954 -> 192.168.1.10:80
+11/14/2023-22:14:04.799992  [**] [1:1000015:1] CA-IDS WEB scanner/attack tool user-agent [**] [Classification: Attempted Information Leak] [Priority: 2] {TCP} 198.51.100.77:56775 -> 192.168.1.10:80
+11/14/2023-22:14:10.219992  [**] [1:1000005:1] CA-IDS POLICY Telnet session (cleartext remote access) [**] [Classification: Potential Corporate Privacy Violation] [Priority: 1] {TCP} 192.168.1.50:53818 -> 192.168.1.13:23
+11/14/2023-22:14:17.669991  [**] [1:1000021:1] CA-IDS DNS possible tunnelling or DGA (long label) [**] [Classification: Potentially Bad Traffic] [Priority: 2] {UDP} 192.168.1.60:52783 -> 192.168.1.1:53

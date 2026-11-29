@@ -1,0 +1,45 @@
+# =============================================================================
+# CodeAlpha_NetworkIDS - custom Suricata detection rules (sid 1000001+)
+# Each rule is mapped to a MITRE ATT&CK technique in the msg/metadata.
+# =============================================================================
+
+# ---- Reconnaissance ---------------------------------------------------------
+# T1046 Network Service Discovery: 20+ SYNs from one source within 5 seconds
+alert tcp any any -> $HOME_NET any (msg:"CA-IDS RECON TCP SYN port scan"; flags:S,12; threshold:type both, track by_src, count 20, seconds 5; classtype:attempted-recon; metadata:mitre_technique T1046; sid:1000001; rev:1;)
+
+# T1018 Remote System Discovery: ping sweep (5+ ICMP echo requests in 10s)
+alert icmp any any -> $HOME_NET any (msg:"CA-IDS RECON ICMP ping sweep"; itype:8; threshold:type both, track by_src, count 5, seconds 10; classtype:attempted-recon; metadata:mitre_technique T1018; sid:1000002; rev:1;)
+
+# ---- Credential access ------------------------------------------------------
+# T1110 Brute Force: 5+ new SSH connections from one source in 60s
+alert tcp any any -> $HOME_NET 22 (msg:"CA-IDS BRUTEFORCE SSH repeated connection attempts"; flags:S,12; threshold:type both, track by_src, count 5, seconds 60; classtype:attempted-admin; metadata:mitre_technique T1110; sid:1000003; rev:1;)
+
+# T1078/T1552 Cleartext credentials: FTP password sent unencrypted
+alert tcp any any -> $HOME_NET 21 (msg:"CA-IDS CLEARTEXT FTP password sent"; flow:established,to_server; content:"PASS "; depth:5; classtype:policy-violation; metadata:mitre_technique T1552; sid:1000004; rev:1;)
+
+# T1021 Remote services: Telnet session (cleartext remote shell)
+alert tcp any any -> $HOME_NET 23 (msg:"CA-IDS POLICY Telnet session (cleartext remote access)"; flow:established,to_server; dsize:>0; threshold:type limit, track by_src, count 1, seconds 60; classtype:policy-violation; metadata:mitre_technique T1021; sid:1000005; rev:1;)
+
+# ---- Web application attacks (T1190 Exploit Public-Facing Application) -----
+alert http any any -> $HOME_NET any (msg:"CA-IDS WEB SQL injection UNION SELECT"; flow:established,to_server; http.uri; content:"union"; nocase; content:"select"; nocase; distance:0; classtype:web-application-attack; metadata:mitre_technique T1190; sid:1000010; rev:1;)
+
+alert http any any -> $HOME_NET any (msg:"CA-IDS WEB SQL injection boolean tautology"; flow:established,to_server; http.uri; pcre:"/(%27|')\s*(or|and)\s*(%27|')?\d+(%27|')?\s*=\s*(%27|')?\d+/i"; classtype:web-application-attack; metadata:mitre_technique T1190; sid:1000011; rev:1;)
+
+alert http any any -> $HOME_NET any (msg:"CA-IDS WEB path traversal"; flow:established,to_server; http.uri; pcre:"/(\.\.\/|\.\.\\|%2e%2e(%2f|%5c)|\.\.%2f)/i"; classtype:web-application-attack; metadata:mitre_technique T1190; sid:1000012; rev:1;)
+
+alert http any any -> $HOME_NET any (msg:"CA-IDS WEB cross-site scripting attempt"; flow:established,to_server; http.uri; pcre:"/(<|%3c)\s*script/i"; classtype:web-application-attack; metadata:mitre_technique T1190; sid:1000013; rev:1;)
+
+alert http any any -> $HOME_NET any (msg:"CA-IDS WEB OS command injection"; flow:established,to_server; http.uri; pcre:"/(\x3b|%3b|\||%7c|`|%60)\s*(cat|ls|id|whoami|wget|curl|nc|bash|sh)\b/i"; classtype:web-application-attack; metadata:mitre_technique T1059; sid:1000014; rev:1;)
+
+# Known offensive-tool user agents (T1595 Active Scanning)
+alert http any any -> $HOME_NET any (msg:"CA-IDS WEB scanner/attack tool user-agent"; flow:established,to_server; http.user_agent; pcre:"/(sqlmap|nikto|nmap scripting engine|masscan|dirbuster|gobuster|hydra)/i"; classtype:attempted-recon; metadata:mitre_technique T1595; sid:1000015; rev:1;)
+
+# ---- Malware / C2 / exfil indicators ----------------------------------------
+# EICAR is the harmless standard antivirus test string
+alert http any any -> any any (msg:"CA-IDS MALWARE EICAR test file downloaded"; flow:established,to_client; file.data; content:"EICAR-STANDARD-ANTIVIRUS-TEST-FILE"; classtype:trojan-activity; metadata:mitre_technique T1105; sid:1000020; rev:1;)
+
+# Very long random-looking DNS label: DNS tunnelling / DGA (T1071.004, T1568.002)
+alert dns any any -> any any (msg:"CA-IDS DNS possible tunnelling or DGA (long label)"; dns.query; pcre:"/^[a-z0-9]{40,}\./i"; classtype:bad-unknown; metadata:mitre_technique T1071.004; sid:1000021; rev:1;)
+
+# Queries to a TLD heavily abused for phishing/malware (lab example list)
+alert dns any any -> any any (msg:"CA-IDS DNS query to suspicious TLD (.xyz/.top/.zip)"; dns.query; pcre:"/\.(xyz|top|zip)$/i"; classtype:bad-unknown; metadata:mitre_technique T1583; sid:1000022; rev:1;)

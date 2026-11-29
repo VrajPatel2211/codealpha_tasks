@@ -1,0 +1,4 @@
+11/29/2026-15:10:59.961954  [**] [1:1000001:1] CA-IDS RECON TCP SYN port scan [**] [Classification: Attempted Information Leak] [Priority: 2] {TCP} 127.0.0.1:43677 -> 127.0.0.1:101
+11/29/2026-15:11:00.409419  [**] [1:1000015:1] CA-IDS WEB scanner/attack tool user-agent [**] [Classification: Attempted Information Leak] [Priority: 2] {TCP} 127.0.0.1:37394 -> 127.0.0.1:8088
+11/29/2026-15:11:00.398037  [**] [1:1000010:1] CA-IDS WEB SQL injection UNION SELECT [**] [Classification: Web Application Attack] [Priority: 1] {TCP} 127.0.0.1:37368 -> 127.0.0.1:8088
+11/29/2026-15:11:00.404427  [**] [1:1000012:1] CA-IDS WEB path traversal [**] [Classification: Web Application Attack] [Priority: 1] {TCP} 127.0.0.1:37384 -> 127.0.0.1:8088
